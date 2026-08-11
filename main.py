@@ -23,7 +23,7 @@ db_config = {
 }
 
 TIMESHEET_COLUMNS = [
-    "savedDate",
+    "startDate",
     "hours",
     "firstName",
     "lastName",
@@ -31,7 +31,7 @@ TIMESHEET_COLUMNS = [
 ]
 
 TIMESHEET_COLUMN_TYPES = {
-    "savedDate": "DATETIME",
+    "startDate": "DATETIME",
     "hours": "DECIMAL(10, 2)",
     "firstName": "VARCHAR(255)",
     "lastName": "VARCHAR(255)",
@@ -85,9 +85,9 @@ def save_to_database(merged_df):
 
     df = merged_df[TIMESHEET_COLUMNS].copy()
 
-    saved_dates = pd.to_datetime(df["savedDate"], errors="coerce")
-    df["savedDate"] = saved_dates.dt.strftime("%Y-%m-%d %H:%M:%S")
-    df.loc[saved_dates.isna(), "savedDate"] = None
+    saved_dates = pd.to_datetime(df["startDate"], errors="coerce")
+    df["startDate"] = saved_dates.dt.strftime("%Y-%m-%d %H:%M:%S")
+    df.loc[saved_dates.isna(), "startDate"] = None
 
     df["hours"] = pd.to_numeric(df["hours"], errors="coerce")
     df["employeeId"] = pd.to_numeric(df["employeeId"], errors="coerce")
@@ -104,6 +104,8 @@ def save_to_database(merged_df):
     conn = mysql.connector.connect(**db_config)
     cursor = conn.cursor()
     try:
+        ## drop table if exists
+        cursor.execute(f"DROP TABLE IF EXISTS {RDS_TABLE}")
         cursor.execute(
             f"CREATE TABLE IF NOT EXISTS {RDS_TABLE} "
             f"(id INT AUTO_INCREMENT PRIMARY KEY, {column_defs})"
@@ -157,5 +159,5 @@ def initial_update():
     slice_timehseets(timehseets, employees)
 
 if __name__ == '__main__':
-    #initial_update()
-    daily_update()
+    initial_update()
+    #daily_update()
