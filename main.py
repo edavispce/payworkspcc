@@ -159,5 +159,5 @@ def initial_update():
     slice_timehseets(timehseets, employees)
 
 if __name__ == '__main__':
-    initial_update()
-    #daily_update()
+    #initial_update()
+    daily_update()
